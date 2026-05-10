@@ -2,6 +2,7 @@
   "buildCommand": "corepack pnpm --filter @voice-clove/client run build",
   "installCommand": "corepack pnpm install --frozen-lockfile",
   "outputDirectory": "client/dist",
+  "framework": "vite",
   "rewrites": [
     {
       "source": "/(.*)",

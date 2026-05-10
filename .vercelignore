@@ -1,0 +1,9 @@
+server/
+lib/api-spec/
+lib/api-zod/
+lib/db/
+lib/integrations-openai-ai-server/
+scripts/
+attached_assets/
+docs/
+*.docx
