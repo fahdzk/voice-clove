@@ -1,0 +1,10 @@
+[build]
+builder = "NIXPACKS"
+buildCommand = "cd .. && corepack pnpm install --frozen-lockfile && corepack pnpm --filter @voice-clove/server run build"
+
+[deploy]
+startCommand = "corepack pnpm --filter @voice-clove/server run start"
+healthcheckPath = "/api/healthz"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

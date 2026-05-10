@@ -1,0 +1,1 @@
+web: corepack pnpm --filter @voice-clove/server run start

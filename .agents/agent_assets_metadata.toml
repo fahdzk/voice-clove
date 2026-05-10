@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "9WbHUH2VrhdTslx6Rt7Wi"
+uri = "file://artifacts/voice-clove-mobile/assets/images/icon.png"
+type = "image"
+title = "generated_image"

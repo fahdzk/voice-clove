@@ -1,0 +1,619 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Voice Clove TTS API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: tts
+    description: Text-to-speech generation
+  - name: voices
+    description: Voice management
+  - name: history
+    description: Generation history
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/session:
+    get:
+      operationId: getAuthSession
+      tags: [auth]
+      summary: Check whether the current session is authenticated
+      responses:
+        "200":
+          description: Session status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+
+  /auth/login:
+    post:
+      operationId: authLogin
+      tags: [auth]
+      summary: Authenticate with the server access key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          description: Invalid password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: authLogout
+      tags: [auth]
+      summary: Clear the current session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+
+  /tts/generate:
+    post:
+      operationId: generateSpeech
+      tags: [tts]
+      summary: Generate speech from text
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateSpeechBody"
+      responses:
+        "200":
+          description: Generation queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerationResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tts/history:
+    get:
+      operationId: getGenerationHistory
+      tags: [history]
+      summary: Get recent generation history
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of generations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerationHistoryList"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: clearGenerationHistory
+      tags: [history]
+      summary: Delete every generation record and its audio file
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: All history cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearHistoryResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tts/history/{id}:
+    get:
+      operationId: getGeneration
+      tags: [history]
+      summary: Get a single generation record
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generation record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Generation"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteGeneration
+      tags: [history]
+      summary: Delete a generation record
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /voices:
+    get:
+      operationId: listVoices
+      tags: [voices]
+      summary: List all available voices
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of voices
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceList"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createVoice
+      tags: [voices]
+      summary: Create a new custom voice
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVoiceBody"
+      responses:
+        "200":
+          description: Created voice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Voice"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /voices/{id}:
+    get:
+      operationId: getVoice
+      tags: [voices]
+      summary: Get a voice by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Voice record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Voice"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteVoice
+      tags: [voices]
+      summary: Delete a voice
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tts/stats:
+    get:
+      operationId: getTtsStats
+      tags: [tts]
+      summary: Get TTS usage stats and summary
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TtsStats"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: vc_session
+
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    GenerateSpeechBody:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        engine:
+          type: string
+          enum: [kokoro, openai-tts]
+          default: kokoro
+        voiceId:
+          type: integer
+          nullable: true
+        openaiVoice:
+          type: string
+          enum: [alloy, echo, fable, onyx, nova, shimmer]
+          nullable: true
+          description: Voice preset when engine is openai-tts. Ignored otherwise.
+        kokoroVoice:
+          type: string
+          nullable: true
+          description: Kokoro voice id (e.g. af_heart, bm_george). Ignored unless engine is kokoro.
+        language:
+          type: string
+          default: en-US
+        styleTone:
+          type: string
+          default: conversational
+        emotion:
+          type: string
+          default: neutral
+        steadiness:
+          type: string
+          default: balanced
+        speed:
+          type: number
+          default: 1.0
+        pitch:
+          type: number
+          default: 1.0
+        emotionExaggeration:
+          type: number
+          default: 0.6
+        referenceAudioPath:
+          type: string
+          nullable: true
+          maxLength: 65536
+      required:
+        - text
+
+    GenerationResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        audioUrl:
+          type: string
+          nullable: true
+        duration:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - status
+        - createdAt
+
+    Generation:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        engine:
+          type: string
+        voiceName:
+          type: string
+        language:
+          type: string
+        styleTone:
+          type: string
+        emotion:
+          type: string
+        steadiness:
+          type: string
+        speed:
+          type: number
+        pitch:
+          type: number
+        emotionExaggeration:
+          type: number
+        audioUrl:
+          type: string
+          nullable: true
+        duration:
+          type: number
+          nullable: true
+        cloned:
+          type: boolean
+        status:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - text
+        - engine
+        - voiceName
+        - language
+        - styleTone
+        - emotion
+        - steadiness
+        - speed
+        - pitch
+        - emotionExaggeration
+        - cloned
+        - status
+        - createdAt
+
+    GenerationHistoryList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Generation"
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - items
+        - total
+        - offset
+        - limit
+
+    Voice:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        language:
+          type: string
+        isCloned:
+          type: boolean
+        isBuiltin:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - language
+        - isCloned
+        - isBuiltin
+        - createdAt
+
+    VoiceList:
+      type: object
+      properties:
+        voices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Voice"
+      required:
+        - voices
+
+    CreateVoiceBody:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        language:
+          type: string
+          default: en-US
+          maxLength: 20
+        referenceAudioPath:
+          type: string
+          nullable: true
+          maxLength: 13631488
+      required:
+        - name
+
+    DeleteResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    ClearHistoryResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        deletedCount:
+          type: integer
+      required:
+        - success
+        - deletedCount
+
+    AuthSession:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        managed:
+          type: boolean
+      required:
+        - authenticated
+
+    LoginBody:
+      type: object
+      properties:
+        password:
+          type: string
+      required:
+        - password
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    TtsStats:
+      type: object
+      properties:
+        totalGenerations:
+          type: integer
+        totalVoices:
+          type: integer
+        totalDurationSeconds:
+          type: number
+        generationsByEngine:
+          type: object
+          additionalProperties:
+            type: integer
+        recentGenerations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Generation"
+      required:
+        - totalGenerations
+        - totalVoices
+        - totalDurationSeconds
+        - generationsByEngine
+        - recentGenerations

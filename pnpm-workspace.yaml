@@ -1,0 +1,29 @@
+minimumReleaseAge: 1440
+
+packages:
+  - client
+  - server
+  - lib/*
+  - scripts
+
+autoInstallPeers: false
+
+onlyBuiltDependencies:
+  - '@swc/core'
+  - esbuild
+  - msw
+  - onnxruntime-node
+  - protobufjs
+  - sharp
+  - unrs-resolver
+
+overrides:
+  "micromatch>picomatch": "^2.3.2"
+  "jest-util>picomatch": "^2.3.2"
+  "vite>picomatch": "^4.0.4"
+  "router>path-to-regexp": "^8.4.2"
+  "lodash": "^4.18.1"
+  "yaml": "^2.8.4"
+  "minimatch@9>brace-expansion": "^2.0.3"
+  "postcss": "^8.5.13"
+  "uuid": "^14.0.0"

@@ -1,0 +1,25 @@
+{
+  "name": "voice-clove",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "build": "corepack pnpm run typecheck && corepack pnpm --filter @voice-clove/client run build && corepack pnpm --filter @voice-clove/server run build",
+    "dev": "corepack pnpm --parallel --filter @voice-clove/client --filter @voice-clove/server run dev",
+    "start": "corepack pnpm --filter @voice-clove/server run start",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "corepack pnpm run typecheck:libs && corepack pnpm -r --filter @voice-clove/client --filter @voice-clove/server --filter \"./scripts\" --if-present run typecheck",
+    "validate": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate.ps1"
+  },
+  "private": true,
+  "devDependencies": {
+    "typescript": "~5.9.2",
+    "prettier": "^3.8.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "onnxruntime-node",
+      "protobufjs",
+      "sharp"
+    ]
+  }
+}
