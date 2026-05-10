@@ -17,6 +17,7 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
+      "esbuild",
       "onnxruntime-node",
       "protobufjs",
       "sharp"
